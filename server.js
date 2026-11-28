@@ -1,6 +1,13 @@
 const express = require('express');
+const cors = require('cors');
+const app = express();
+
+app.use(cors({
+    origin: 'https://chevvachi.github.io'
+}));
 const { Pool } = require('pg'); 
 const app = express();
+
 const PORT = portforthewebsitegoeshereyadayada;
 
 const db = new Pool({
