@@ -236,6 +236,7 @@
             <button type="button" class="tab-btn active" data-tab="cars-tab">Car Data</button>
             <button type="button" class="tab-btn" data-tab="trophies-tab">Trophies</button>
             <button type="button" class="tab-btn" data-tab="crowns-tab">Crowns</button>
+            <button type="button" class="tab-btn" data-tab="time-attack-tab">Time Attack</button>
         </div>
 
         <div class="volume-control">
@@ -291,10 +292,27 @@
                 <tbody id="crowns-table-body"></tbody>
             </table>
         </div>
+
+        <div id="time-attack-tab" class="tab-panel">
+            <h1>Time Attack</h1>
+            <p>Recorded Times &amp; 4-Section Splits:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Car</th>
+                        <th>Time</th>
+                        <th>Time of Day</th>
+                        <th>Splits (S1 / S2 / S3 / S4)</th>
+                    </tr>
+                </thead>
+                <tbody id="time-attack-table-body"></tbody>
+            </table>
+        </div>
     </div>
 
     <script>
-        const API_BASE = 'https://comply-ranks-wma-york.trycloudflare.com';
+        const API_BASE = 'https://rely-south-besides-luxury.trycloudflare.com';
 
         const VIDEO_SLOTS = [
             'bg1.mp4',
@@ -328,13 +346,22 @@
         ];
 
         // Change this text whenever a table cannot be loaded
-        const TABLE_UNAVAILABLE_MESSAGE = 'The leaderboards are currently unavailable. Please ping @oguriin in the MR Discord for help.';
+        const TABLE_UNAVAILABLE_MESSAGE = 'Leaderboards, car data, and crowns are currently not available to view. Please ping @oguriin in the Discord for help.';
 
         function showUnavailable(tbodyId, colspan, msg = TABLE_UNAVAILABLE_MESSAGE) {
             const tbody = document.getElementById(tbodyId);
             if (tbody) {
                 tbody.innerHTML = `<tr><td colspan="${colspan}" class="table-empty-message">${msg}</td></tr>`;
             }
+        }
+
+        function formatRaceTime(ms) {
+            const totalMs = Number(ms);
+            if (!Number.isFinite(totalMs) || totalMs <= 0) return 'N/A';
+            const minutes = Math.floor(totalMs / 60000);
+            const seconds = Math.floor((totalMs % 60000) / 1000);
+            const millis = Math.floor(totalMs % 1000);
+            return `${minutes}'${String(seconds).padStart(2, '0')}"${String(millis).padStart(3, '0')}`;
         }
 
         // Tabs
@@ -490,6 +517,48 @@
                 });
             })
             .catch(() => showUnavailable('crowns-table-body', 4));
+
+        // Time Attack
+        fetch(`${API_BASE}/api/time-attack`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load time attack records');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('time-attack-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('time-attack-table-body', 5);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((run, index) => {
+                    const rawCourse = run.course ?? run.area;
+                    const courseIndex = Number(rawCourse);
+                    const courseLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, courseIndex)
+                        ? AREA_NAMES[courseIndex]
+                        : rawCourse;
+                    const carLabel = run.name || `Car #${run.carId}`;
+                    const timeLabel = formatRaceTime(run.time);
+                    const todLabel = run.isMorning ? 'Morning' : 'Night / Evening';
+                    const splitsLabel = [
+                        formatRaceTime(run.section1Time),
+                        formatRaceTime(run.section2Time),
+                        formatRaceTime(run.section3Time),
+                        formatRaceTime(run.section4Time)
+                    ].join(' / ');
+
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${courseLabel}</td>
+                            <td>${carLabel}</td>
+                            <td>${timeLabel}</td>
+                            <td>${todLabel}</td>
+                            <td>${splitsLabel}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('time-attack-table-body', 5));
     </script>
 </body>
 </html>
