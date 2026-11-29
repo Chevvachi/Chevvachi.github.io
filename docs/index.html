@@ -1,396 +1,109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Texas Maxi-Tune Community Leaderboard</title>
-  <style>
-    :root {
-      --bg-dark: #090d16;
-      --panel-bg: rgba(14, 21, 36, 0.82);
-      --panel-border: rgba(120, 195, 255, 0.24);
-      --accent: #38bdf8;
-      --accent-warm: #fbbf24;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --row-hover: rgba(56, 189, 248, 0.12);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Midnight Records 5DX+</title>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    <!-- Discord / Open Graph Embed Tags -->
+    <meta property="og:title" content="Texas Maxi-Tune Community Leaderboard">
+    <meta property="og:description" content="List of every car created on MR 5DX+, who has the highest trophies, current crown holders, and other things.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://Chevvachi.github.io/">
+    <meta property="og:image" content="https://Chevvachi.github.io/slideMain_01.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#e06d1b">
 
-    body {
-      min-height: 100vh;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    .bg-video-layer {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      overflow: hidden;
-      background: #050811;
-    }
-
-    .bg-video-layer video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.42;
-      filter: saturate(1.15) contrast(1.06);
-    }
-
-    .bg-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(
-        180deg,
-        rgba(6, 10, 20, 0.65) 0%,
-        rgba(8, 13, 25, 0.84) 55%,
-        rgba(5, 8, 16, 0.94) 100%
-      );
-    }
-
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(18px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes rowEnter {
-      from {
-        opacity: 0;
-        transform: translateX(-10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-
-    .fade-slide-up {
-      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .row-enter {
-      animation: rowEnter 0.35s ease-out both;
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    header.top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 18px 22px;
-      backdrop-filter: blur(10px);
-      margin-bottom: 20px;
-      animation-delay: 0.05s;
-    }
-
-    .brand-title {
-      font-size: clamp(1.35rem, 2.5vw, 2rem);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-
-    .brand-subtitle {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .media-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    button.ctrl-btn {
-      background: rgba(30, 41, 59, 0.85);
-      color: var(--text-main);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-    }
-
-    button.ctrl-btn:hover {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-
-    .volume-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .volume-wrap input[type="range"] {
-      width: 84px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    nav.tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-      animation-delay: 0.12s;
-    }
-
-    button.tab-btn {
-      background: var(--panel-bg);
-      color: var(--text-muted);
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    button.tab-btn:hover {
-      color: var(--text-main);
-      border-color: var(--accent);
-    }
-
-    button.tab-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.14));
-      color: #ffffff;
-      border-color: var(--accent);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
-    }
-
-    .panel {
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 20px;
-      backdrop-filter: blur(10px);
-      animation-delay: 0.18s;
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .panel-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 720px;
-    }
-
-    th, td {
-      padding: 11px 13px;
-      text-align: left;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      font-size: 0.9rem;
-      white-space: nowrap;
-    }
-
-    th {
-      color: var(--accent-warm);
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 0.78rem;
-      letter-spacing: 0.05em;
-      background: rgba(15, 23, 42, 0.65);
-    }
-
-    tbody tr:hover {
-      background: var(--row-hover);
-    }
-
-    .status-cell {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 28px 16px;
-      font-style: italic;
-    }
-  </style>
-</head>
-<body>
-  <div class="bg-video-layer">
-    <video id="bgVideo" autoplay muted playsinline></video>
-  </div>
-  <div class="bg-overlay"></div>
-
-  <div class="container">
-    <header class="top-bar fade-slide-up">
-      <div>
-        <div class="brand-title">Texas Maxi-Tune Community Leaderboard</div>
-        <div class="brand-subtitle">Cafe MiLK Database Viewer — Live Records</div>
-      </div>
-
-      <div class="media-controls">
-        <button type="button" class="ctrl-btn" id="nextBgBtn">Next BG</button>
-        <button type="button" class="ctrl-btn" id="audioToggleBtn">Play BGM</button>
-        <div class="volume-wrap">
-          <label for="volumeSlider">Vol</label>
-          <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="0.25" />
-        </div>
-        <button type="button" class="ctrl-btn" id="refreshBtn">Refresh</button>
-      </div>
-    </header>
-
-    <nav class="tabs fade-slide-up" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="cars">Car Data</button>
-      <button type="button" class="tab-btn" data-tab="trophies">Trophies</button>
-      <button type="button" class="tab-btn" data-tab="crowns">Crowns</button>
-      <button type="button" class="tab-btn" data-tab="time-attack">Time Attack</button>
-    </nav>
-
-    <section class="panel fade-slide-up">
-      <div class="panel-header">
-        <h2 class="panel-title" id="panelTitle">Car Data</h2>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead id="tableHead"></thead>
-          <tbody id="tableBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <audio id="bgmAudio" loop preload="none">
-    <source src="bgm.mp3" type="audio/mpeg" />
-  </audio>
-
-  <script>
-    const API_BASE = 'https://chevvachi.duckdns.org:25565';
-    const TABLE_UNAVAILABLE_MESSAGE = 'Leaderboard data is currently unavailable.';
-
-    const AREA_NAMES = [
-      'C1 Inbound',
-      'C1 Outbound',
-      'New Belt Line Inbound',
-      'New Belt Line Outbound',
-      'Wangan Line Inbound',
-      'Wangan Line Outbound',
-      'Yokohama Line Inbound',
-      'Yokohama Line Outbound',
-      'Yokohane Line Inbound',
-      'Yokohane Line Outbound',
-      'Kobe Line Inbound',
-      'Kobe Line Outbound',
-      'Nagoya Expressway Inbound',
-      'Nagoya Expressway Outbound',
-      'Hanshin Expressway Inbound',
-      'Hanshin Expressway Outbound',
-      'Fukuoka Urban Expressway',
-      'Shinkansen / Hakone',
-      'Turnpike / Mt. Taiko',
-      'Hanshin Loop'
-    ];
-
-    const BG_VIDEOS = ['bg1.mp4', 'bg2.mp4', 'bg3.mp4', 'bg4.mp4', 'bg5.mp4'];
-    let bgIndex = 0;
-    let activeTab = 'cars';
-
-    const bgVideo = document.getElementById('bgVideo');
-    const nextBgBtn = document.getElementById('nextBgBtn');
-    const bgmAudio = document.getElementById('bgmAudio');
-    const audioToggleBtn = document.getElementById('audioToggleBtn');
-    const volumeSlider = document.getElementById('volumeSlider');
-    const refreshBtn = document.getElementById('refreshBtn');
-    const panelTitle = document.getElementById('panelTitle');
-    const tableHead = document.getElementById('tableHead');
-    const tableBody = document.getElementById('tableBody');
-    const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
-
-    function loadBackgroundVideo(index) {
-      bgIndex = ((index % BG_VIDEOS.length) + BG_VIDEOS.length) % BG_VIDEOS.length;
-      bgVideo.src = BG_VIDEOS[bgIndex];
-      bgVideo.play().catch(() => {});
-    }
-
-    bgVideo.addEventListener('ended', () => {
-      loadBackgroundVideo(bgIndex + 1);
-    });
-
-    nextBgBtn.addEventListener('click', () => {
-      loadBackgroundVideo(bgIndex + 1);
-    });
-
-    bgmAudio.volume = parseFloat(volumeSlider.value);
-
-    volumeSlider.addEventListener('input', () => {
-      bgmAudio.volume = parseFloat(volumeSlider.value);
-    });
-
-    audioToggleBtn.addEventListener('click', async () => {
-      if (bgmAudio.paused) {
-        try {
-          await bgmAudio.play();
-          audioToggleBtn.textContent = 'Pause BGM';
-        } catch (err) {
-          console.error('Audio playback failed:', err);
+    <style>
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-      } else {
-        bgmAudio.pause();
-        audioToggleBtn.textContent = 'Play BGM';
-      }
-    });
 
-    function formatRaceTime(ms) {
-      const numeric = Number(ms);
-      if (!Number.isFinite(numeric) || numeric < 0) return '-';
-      const totalMs = Math.round(numeric);
-      const minutes = Math.floor(totalMs / 60000);
-      const seconds = Math.floor((totalMs % 60000) / 1000);
-      const millis = totalMs % 1000;
+        @keyframes rowEnter {
+            from {
+                opacity: 0;
+                transform: translateX(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            background: #0b0d12;
+            color: #f5f3eb;
+            overflow-x: hidden;
+        }
+
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -2;
+            transition: opacity 0.45s ease;
+        }
+
+        #bg-video.fading {
+            opacity: 0;
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, rgba(11, 13, 18, 0.72) 0%, rgba(28, 27, 41, 0.65) 45%, rgba(58, 38, 24, 0.68) 100%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, rgba(24, 25, 34, 0.86) 0%, rgba(36, 32, 42, 0.88) 55%, rgba(56, 38, 26, 0.9) 100%);
+            backdrop-filter: blur(6px);
+            padding: 28px 30px 34px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 165, 82, 0.24);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            animation: fadeSlideUp 0.6s ease-out;
+        }
+
+        .top-banner {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: block;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .nav-bar {
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-bar button {
+            font-family: inherit;
+            font-size: 15px;
+            padding: 9px 18px;
+            background: linear-gradient(135deg, #2b2938 0%, #463529 1
