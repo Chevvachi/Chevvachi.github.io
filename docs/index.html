@@ -106,4 +106,466 @@
             font-family: inherit;
             font-size: 15px;
             padding: 9px 18px;
-            background: linear-gradient(135deg, #2b2938 0%, #463529 1
+            background: linear-gradient(135deg, #2b2938 0%, #463529 100%);
+            color: #f5e6c8;
+            border: 1px solid rgba(255, 155, 75, 0.32);
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .nav-bar button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+            border-color: rgba(255, 175, 95, 0.65);
+        }
+
+        .nav-bar button.active {
+            background: linear-gradient(135deg, #e06d1b 0%, #f2b84b 100%);
+            color: #141218;
+            border-color: transparent;
+            box-shadow: 0 6px 16px rgba(224, 109, 27, 0.4);
+        }
+
+        h1 {
+            margin: 6px 0 6px;
+            color: #fff6e0;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        p {
+            margin: 0 0 16px;
+            color: #d8cfc0;
+        }
+
+        .volume-control {
+            margin: 14px 0 22px 0;
+            padding: 10px 14px;
+            background: rgba(12, 13, 18, 0.55);
+            border: 1px solid rgba(255, 165, 82, 0.2);
+            border-radius: 8px;
+            font-size: 14px;
+            color: #eadcc4;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .volume-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-control input[type="range"] {
+            cursor: pointer;
+            accent-color: #eb7d23;
+        }
+
+        .video-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #f2b84b;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            background: rgba(14, 15, 22, 0.68);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid rgba(255, 175, 100, 0.16);
+            padding: 12px 14px;
+            text-align: left;
+        }
+
+        th {
+            background: linear-gradient(90deg, #b84a14 0%, #d97824 55%, #e6a843 100%);
+            color: #141218;
+            font-weight: bold;
+        }
+
+        tbody tr {
+            animation: rowEnter 0.3s ease backwards;
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        tbody tr:hover {
+            background: rgba(235, 125, 35, 0.16);
+            transition: background 0.15s ease;
+        }
+
+        .table-empty-message {
+            text-align: center;
+            color: #f2b84b;
+            font-weight: bold;
+            padding: 20px 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <video id="bg-video" autoplay muted playsinline></video>
+    <div class="video-overlay"></div>
+
+    <div class="container">
+        <img src="5dxbanner.png" alt="Wangan Midnight Maximum Tune 5DX Plus Banner" class="top-banner">
+
+        <div class="nav-bar">
+            <button type="button" class="tab-btn active" data-tab="cars-tab">Car Data</button>
+            <button type="button" class="tab-btn" data-tab="trophies-tab">Trophies</button>
+            <button type="button" class="tab-btn" data-tab="crowns-tab">Crowns</button>
+            <button type="button" class="tab-btn" data-tab="time-attack-tab">Time Attack</button>
+        </div>
+
+        <div class="volume-control">
+            <div class="volume-group">
+                <label for="volume-slider">Video Volume:</label>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3">
+            </div>
+            <div class="video-status">
+                <span id="video-slot-label">Playing: Slot 1</span>
+            </div>
+        </div>
+
+        <div id="cars-tab" class="tab-panel active">
+            <h1>Car Data</h1>
+            <p>Car List:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                    </tr>
+                </thead>
+                <tbody id="car-table-body"></tbody>
+            </table>
+        </div>
+
+        <div id="trophies-tab" class="tab-panel">
+            <h1>Car Trophies</h1>
+            <p>Sorted by Highest Trophies:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Car Name</th>
+                        <th>Ghost Battle Trophies</th>
+                    </tr>
+                </thead>
+                <tbody id="trophy-table-body"></tbody>
+            </table>
+        </div>
+
+        <div id="crowns-tab" class="tab-panel">
+            <h1>Crown Holders</h1>
+            <p>Current Area Crowns:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Area</th>
+                        <th>Car Name</th>
+                        <th>Tune (Power / Handling)</th>
+                        <th>Played At</th>
+                    </tr>
+                </thead>
+                <tbody id="crowns-table-body"></tbody>
+            </table>
+        </div>
+
+        <div id="time-attack-tab" class="tab-panel">
+            <h1>Time Attack</h1>
+            <p>TimeAttackRecord Times &amp; 4-Section Splits:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Car</th>
+                        <th>Time</th>
+                        <th>Time of Day</th>
+                        <th>Splits (S1 / S2 / S3 / S4)</th>
+                    </tr>
+                </thead>
+                <tbody id="time-attack-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://rely-south-besides-luxury.trycloudflare.com';
+
+        const VIDEO_SLOTS = [
+            'bg1.mp4',
+            'bg2.mp4',
+            'bg3.mp4',
+            'bg4.mp4',
+            'bg5.mp4'
+        ];
+
+        const AREA_NAMES = [
+            'C1 Inward',
+            'C1 Outward',
+            'New Belt Line Counterclockwise',
+            'New Belt Line Clockwise',
+            'Shibuya / Shinjuku Subcenter',
+            'Ikebukuro / Yamate Tunnel Subcenter',
+            'Wangan Line Eastbound',
+            'Wangan Line Westbound',
+            'Yokohane Upward',
+            'Yokohane Downward',
+            'Yaesu Inward',
+            'Yaesu Outward',
+            'Yokohama / Minato Mirai',
+            'Nagoya Speed Ring',
+            'Osaka Hanshin Loop Line',
+            'Kobe',
+            'Hiroshima',
+            'Fukuoka',
+            'Hakone Inbound',
+            'Hakone Outbound'
+        ];
+
+        // Change this text whenever a table cannot be loaded
+        const TABLE_UNAVAILABLE_MESSAGE = 'Leaderboards, car data, and crowns are currently not available to view. Please ping @oguriin in the Discord for help.';
+
+        function showUnavailable(tbodyId, colspan, msg = TABLE_UNAVAILABLE_MESSAGE) {
+            const tbody = document.getElementById(tbodyId);
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="${colspan}" class="table-empty-message">${msg}</td></tr>`;
+            }
+        }
+
+        function formatRaceTime(ms) {
+            const totalMs = Number(ms);
+            if (!Number.isFinite(totalMs) || totalMs <= 0) return 'N/A';
+            const minutes = Math.floor(totalMs / 60000);
+            const seconds = Math.floor((totalMs % 60000) / 1000);
+            const millis = Math.floor(totalMs % 1000);
+            return `${minutes}'${String(seconds).padStart(2, '0')}"${String(millis).padStart(3, '0')}`;
+        }
+
+        // Tabs
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabButtons.forEach(b => b.classList.remove('active'));
+                tabPanels.forEach(p => p.classList.remove('active'));
+
+                btn.classList.add('active');
+                const target = document.getElementById(btn.dataset.tab);
+                if (target) target.classList.add('active');
+            });
+        });
+
+        // Background video & volume
+        try {
+            const video = document.getElementById('bg-video');
+            const volumeSlider = document.getElementById('volume-slider');
+            const slotLabel = document.getElementById('video-slot-label');
+            let currentIndex = -1;
+
+            if (video && volumeSlider) {
+                video.volume = 0.3;
+
+                function playRandomVideo(avoidRepeat = true) {
+                    let nextIndex;
+                    if (VIDEO_SLOTS.length > 1 && avoidRepeat) {
+                        do {
+                            nextIndex = Math.floor(Math.random() * VIDEO_SLOTS.length);
+                        } while (nextIndex === currentIndex);
+                    } else {
+                        nextIndex = Math.floor(Math.random() * VIDEO_SLOTS.length);
+                    }
+
+                    currentIndex = nextIndex;
+                    const chosenSrc = VIDEO_SLOTS[currentIndex];
+                    if (slotLabel) {
+                        slotLabel.textContent = `Playing: Slot ${currentIndex + 1} (${chosenSrc})`;
+                    }
+
+                    video.classList.add('fading');
+                    setTimeout(() => {
+                        video.src = chosenSrc;
+                        video.load();
+                        video.play().catch(() => {});
+                        video.classList.remove('fading');
+                    }, 250);
+                }
+
+                video.addEventListener('ended', () => playRandomVideo(true));
+                video.addEventListener('error', () => {
+                    setTimeout(() => playRandomVideo(true), 500);
+                });
+
+                playRandomVideo(false);
+
+                function enableVideoAudio() {
+                    video.muted = Number(volumeSlider.value) === 0;
+                    video.volume = Number(volumeSlider.value);
+                    if (video.paused) {
+                        video.play().catch(() => {});
+                    }
+                }
+
+                volumeSlider.addEventListener('input', enableVideoAudio);
+                document.addEventListener('click', enableVideoAudio, { once: true });
+            }
+        } catch (err) {
+            console.error('Video setup error:', err);
+        }
+
+        // Car Data
+        fetch(`${API_BASE}/api/cars`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load cars');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('car-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('car-table-body', 2);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((car, index) => {
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${car.carId ?? car.carid ?? ''}</td>
+                            <td>${car.name ?? ''}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('car-table-body', 2));
+
+        // Trophies
+        fetch(`${API_BASE}/api/cars-by-trophy`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load trophies');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('trophy-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('trophy-table-body', 2);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((car, index) => {
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${car.name ?? ''}</td>
+                            <td>${car.maxiCoin ?? car.maxicoin ?? 0}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('trophy-table-body', 2));
+
+        // Crowns
+        fetch(`${API_BASE}/api/crowns`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load crowns');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('crowns-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('crowns-table-body', 4);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((crown, index) => {
+                    const areaIndex = Number(crown.area);
+                    const areaLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, areaIndex)
+                        ? AREA_NAMES[areaIndex]
+                        : crown.area;
+                    const playedAtVal = crown.playedAt ?? crown.playedat;
+                    const dateStr = playedAtVal
+                        ? new Date(Number(playedAtVal) * 1000).toLocaleString()
+                        : 'N/A';
+
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${areaLabel}</td>
+                            <td>${crown.name ?? ''}</td>
+                            <td>${crown.tunePower ?? crown.tunepower ?? 0} / ${crown.tuneHandling ?? crown.tunehandling ?? 0}</td>
+                            <td>${dateStr}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('crowns-table-body', 4));
+
+        // Time Attack (TimeAttackRecord)
+        fetch(`${API_BASE}/api/time-attack`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load time attack records');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('time-attack-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('time-attack-table-body', 5);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((run, index) => {
+                    const rawCourse = run.course ?? run.area;
+                    const courseIndex = Number(rawCourse);
+                    const courseLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, courseIndex)
+                        ? AREA_NAMES[courseIndex]
+                        : rawCourse;
+                    const carIdVal = run.carId ?? run.carid ?? '';
+                    const carLabel = run.name || `Car #${carIdVal}`;
+                    const timeLabel = formatRaceTime(run.time);
+                    const isMorningVal = Boolean(run.isMorning ?? run.ismorning);
+                    const todLabel = isMorningVal ? 'Morning' : 'Night / Evening';
+                    const s1 = run.section1Time ?? run.section1time;
+                    const s2 = run.section2Time ?? run.section2time;
+                    const s3 = run.section3Time ?? run.section3time;
+                    const s4 = run.section4Time ?? run.section4time;
+                    const splitsLabel = [
+                        formatRaceTime(s1),
+                        formatRaceTime(s2),
+                        formatRaceTime(s3),
+                        formatRaceTime(s4)
+                    ].join(' / ');
+
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${courseLabel}</td>
+                            <td>${carLabel}</td>
+                            <td>${timeLabel}</td>
+                            <td>${todLabel}</td>
+                            <td>${splitsLabel}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('time-attack-table-body', 5));
+    </script>
+</body>
+</html>
