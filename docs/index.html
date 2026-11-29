@@ -452,8 +452,8 @@
                 data.forEach((car, index) => {
                     tableBody.innerHTML += `
                         <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${car.carId}</td>
-                            <td>${car.name}</td>
+                            <td>${car.carId ?? car.carid ?? ''}</td>
+                            <td>${car.name ?? ''}</td>
                         </tr>
                     `;
                 });
@@ -476,8 +476,8 @@
                 data.forEach((car, index) => {
                     tableBody.innerHTML += `
                         <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${car.name}</td>
-                            <td>${car.maxiCoin || 0}</td>
+                            <td>${car.name ?? ''}</td>
+                            <td>${car.maxiCoin ?? car.maxicoin ?? 0}</td>
                         </tr>
                     `;
                 });
@@ -502,15 +502,16 @@
                     const areaLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, areaIndex)
                         ? AREA_NAMES[areaIndex]
                         : crown.area;
-                    const dateStr = crown.playedAt
-                        ? new Date(crown.playedAt * 1000).toLocaleString()
+                    const playedAtVal = crown.playedAt ?? crown.playedat;
+                    const dateStr = playedAtVal
+                        ? new Date(Number(playedAtVal) * 1000).toLocaleString()
                         : 'N/A';
 
                     tableBody.innerHTML += `
                         <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
                             <td>${areaLabel}</td>
-                            <td>${crown.name}</td>
-                            <td>${crown.tunePower} / ${crown.tuneHandling}</td>
+                            <td>${crown.name ?? ''}</td>
+                            <td>${crown.tunePower ?? crown.tunepower ?? 0} / ${crown.tuneHandling ?? crown.tunehandling ?? 0}</td>
                             <td>${dateStr}</td>
                         </tr>
                     `;
@@ -537,14 +538,20 @@
                     const courseLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, courseIndex)
                         ? AREA_NAMES[courseIndex]
                         : rawCourse;
-                    const carLabel = run.name || `Car #${run.carId}`;
+                    const carIdVal = run.carId ?? run.carid ?? '';
+                    const carLabel = run.name || `Car #${carIdVal}`;
                     const timeLabel = formatRaceTime(run.time);
-                    const todLabel = run.isMorning ? 'Morning' : 'Night / Evening';
+                    const isMorningVal = Boolean(run.isMorning ?? run.ismorning);
+                    const todLabel = isMorningVal ? 'Morning' : 'Night / Evening';
+                    const s1 = run.section1Time ?? run.section1time;
+                    const s2 = run.section2Time ?? run.section2time;
+                    const s3 = run.section3Time ?? run.section3time;
+                    const s4 = run.section4Time ?? run.section4time;
                     const splitsLabel = [
-                        formatRaceTime(run.section1Time),
-                        formatRaceTime(run.section2Time),
-                        formatRaceTime(run.section3Time),
-                        formatRaceTime(run.section4Time)
+                        formatRaceTime(s1),
+                        formatRaceTime(s2),
+                        formatRaceTime(s3),
+                        formatRaceTime(s4)
                     ].join(' / ');
 
                     tableBody.innerHTML += `
