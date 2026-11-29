@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Midnight Records 5DX+</title>
 
- <!-- Discord / Open Graph Embed Tags -->
+    <!-- Discord / Open Graph Embed Tags -->
     <meta property="og:title" content="Texas Maxi-Tune Community Leaderboard">
     <meta property="og:description" content="List of every car created on MR 5DX+, who has the highest trophies, current crown holders, and other things.">
     <meta property="og:type" content="website">
@@ -37,9 +37,9 @@
             }
         }
 
-        body { 
-            font-family: Arial, sans-serif; 
-            margin: 0; 
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
             padding: 40px 20px;
             min-height: 100vh;
             background: #0b0d12;
@@ -293,17 +293,17 @@
         </div>
     </div>
 
-<script>
-const API_BASE = 'https://rely-south-besides-luxury.trycloudflare.com';
+    <script>
+        const API_BASE = 'https://rely-south-besides-luxury.trycloudflare.com';
 
-// 5 Background Video Slots - drop these 5 files in your public/ folder (or rename paths here)
-const VIDEO_SLOTS = [
-    'bg1.mp4',
-    'bg2.mp4',
-    'bg3.mp4',
-    'bg4.mp4',
-    'bg5.mp4'
-];
+        // bg Video Slots
+        const VIDEO_SLOTS = [
+            'bg1.mp4',
+            'bg2.mp4',
+            'bg3.mp4',
+            'bg4.mp4',
+            'bg5.mp4'
+        ];
 
         const video = document.getElementById('bg-video');
         const volumeSlider = document.getElementById('volume-slider');
@@ -324,108 +324,4 @@ const VIDEO_SLOTS = [
 
             currentIndex = nextIndex;
             const chosenSrc = VIDEO_SLOTS[currentIndex];
-            slotLabel.textContent = `Slot ${currentIndex + 1} (${chosenSrc})`;
-
-            video.classList.add('fading');
-            setTimeout(() => {
-                video.src = chosenSrc;
-                video.load();
-                video.play().catch(() => {});
-                video.classList.remove('fading');
-            }, 250);
-        }
-
-        // Automatically pick a new random video when the current one finishes (or errors if a slot is empty)
-        video.addEventListener('ended', () => playRandomVideo(true));
-        video.addEventListener('error', () => {
-            // Try another random slot if a file is missing
-            setTimeout(() => playRandomVideo(true), 500);
-        });
-
-        // Start with a random slot on page load
-        playRandomVideo(false);
-
-        // Unmute and apply slider volume on first user interaction or slider drag
-        function enableVideoAudio() {
-            video.muted = Number(volumeSlider.value) === 0;
-            video.volume = volumeSlider.value;
-            if (video.paused) {
-                video.play().catch(() => {});
-            }
-        }
-
-        volumeSlider.addEventListener('input', enableVideoAudio);
-        document.addEventListener('click', enableVideoAudio, { once: true });
-
-        // Instant tab switching without reloading the page (keeps video & audio playing)
-        const tabButtons = document.querySelectorAll('.tab-btn');
-        const tabPanels = document.querySelectorAll('.tab-panel');
-
-        tabButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                tabButtons.forEach(b => b.classList.remove('active'));
-                tabPanels.forEach(p => p.classList.remove('active'));
-
-                btn.classList.add('active');
-                const targetPanel = document.getElementById(btn.dataset.tab);
-                targetPanel.classList.add('active');
-            });
-        });
-
-        // Fetch Car Data
-        fetch('/api/cars')
-            .then(res => res.json())
-            .then(data => {
-                const tableBody = document.getElementById('car-table-body');
-                data.forEach((car, index) => {
-                    tableBody.innerHTML += `
-                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${car.carId}</td>
-                            <td>${car.name}</td>
-                            <td>${car.windowStickerString || ''}</td>
-                        </tr>
-                    `;
-                });
-            })
-            .catch(err => console.error('Error fetching cars:', err));
-
-        // Fetch Trophies Data
-        fetch('/api/cars-by-trophy')
-            .then(res => res.json())
-            .then(data => {
-                const tableBody = document.getElementById('trophy-table-body');
-                data.forEach((car, index) => {
-                    tableBody.innerHTML += `
-                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${car.name}</td>
-                            <td>${car.rgTrophy || 0}</td>
-                        </tr>
-                    `;
-                });
-            })
-            .catch(err => console.error('Error fetching trophies:', err));
-
-        // Fetch Crowns Data
-        fetch('/api/crowns')
-            .then(res => res.json())
-            .then(data => {
-                const tableBody = document.getElementById('crowns-table-body');
-                data.forEach((crown, index) => {
-                    const dateStr = crown.playedAt 
-                        ? new Date(crown.playedAt * 1000).toLocaleString() 
-                        : 'N/A';
-
-                    tableBody.innerHTML += `
-                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${crown.area}</td>
-                            <td>${crown.name}</td>
-                            <td>${crown.tunePower} / ${crown.tuneHandling}</td>
-                            <td>${dateStr}</td>
-                        </tr>
-                    `;
-                });
-            })
-            .catch(err => console.error('Error fetching crowns:', err));
-    </script>
-</body>
-</html>
+            slotLabel.text
