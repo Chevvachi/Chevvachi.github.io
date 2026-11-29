@@ -1,571 +1,396 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Midnight Records 5DX+</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Texas Maxi-Tune Community Leaderboard</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: rgba(14, 21, 36, 0.82);
+      --panel-border: rgba(120, 195, 255, 0.24);
+      --accent: #38bdf8;
+      --accent-warm: #fbbf24;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --row-hover: rgba(56, 189, 248, 0.12);
+    }
 
-    <!-- Discord / Open Graph Embed Tags -->
-    <meta property="og:title" content="Texas Maxi-Tune Community Leaderboard">
-    <meta property="og:description" content="List of every car created on MR 5DX+, who has the highest trophies, current crown holders, and other things.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://Chevvachi.github.io/">
-    <meta property="og:image" content="https://Chevvachi.github.io/slideMain_01.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#e06d1b">
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    <style>
-        @keyframes fadeSlideUp {
-            0% {
-                opacity: 0;
-                transform: translateY(14px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
 
-        @keyframes rowEnter {
-            from {
-                opacity: 0;
-                transform: translateX(-8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
+    .bg-video-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background: #050811;
+    }
 
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 40px 20px;
-            min-height: 100vh;
-            background: #0b0d12;
-            color: #f5f3eb;
-            overflow-x: hidden;
-        }
+    .bg-video-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      filter: saturate(1.15) contrast(1.06);
+    }
 
-        #bg-video {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            object-fit: cover;
-            z-index: -2;
-            transition: opacity 0.45s ease;
-        }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 10, 20, 0.65) 0%,
+        rgba(8, 13, 25, 0.84) 55%,
+        rgba(5, 8, 16, 0.94) 100%
+      );
+    }
 
-        #bg-video.fading {
-            opacity: 0;
-        }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
-        .video-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: linear-gradient(135deg, rgba(11, 13, 18, 0.72) 0%, rgba(28, 27, 41, 0.65) 45%, rgba(58, 38, 24, 0.68) 100%);
-            z-index: -1;
-            pointer-events: none;
-        }
+    @keyframes rowEnter {
+      from {
+        opacity: 0;
+        transform: translateX(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
 
-        .container {
-            max-width: 920px;
-            margin: 0 auto;
-            background: linear-gradient(180deg, rgba(24, 25, 34, 0.86) 0%, rgba(36, 32, 42, 0.88) 55%, rgba(56, 38, 26, 0.9) 100%);
-            backdrop-filter: blur(6px);
-            padding: 28px 30px 34px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 165, 82, 0.24);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            animation: fadeSlideUp 0.6s ease-out;
-        }
+    .fade-slide-up {
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
 
-        .top-banner {
-            width: 100%;
-            height: auto;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            display: block;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-        }
+    .row-enter {
+      animation: rowEnter 0.35s ease-out both;
+    }
 
-        .nav-bar {
-            margin-bottom: 22px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
 
-        .nav-bar button {
-            font-family: inherit;
-            font-size: 15px;
-            padding: 9px 18px;
-            background: linear-gradient(135deg, #2b2938 0%, #463529 100%);
-            color: #f5e6c8;
-            border: 1px solid rgba(255, 155, 75, 0.32);
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-        }
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      backdrop-filter: blur(10px);
+      margin-bottom: 20px;
+      animation-delay: 0.05s;
+    }
 
-        .nav-bar button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
-            border-color: rgba(255, 175, 95, 0.65);
-        }
+    .brand-title {
+      font-size: clamp(1.35rem, 2.5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
 
-        .nav-bar button.active {
-            background: linear-gradient(135deg, #e06d1b 0%, #f2b84b 100%);
-            color: #141218;
-            border-color: transparent;
-            box-shadow: 0 6px 16px rgba(224, 109, 27, 0.4);
-        }
+    .brand-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
 
-        h1 {
-            margin: 6px 0 6px;
-            color: #fff6e0;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-        }
+    .media-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
 
-        p {
-            margin: 0 0 16px;
-            color: #d8cfc0;
-        }
+    button.ctrl-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
 
-        .volume-control {
-            margin: 14px 0 22px 0;
-            padding: 10px 14px;
-            background: rgba(12, 13, 18, 0.55);
-            border: 1px solid rgba(255, 165, 82, 0.2);
-            border-radius: 8px;
-            font-size: 14px;
-            color: #eadcc4;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
+    button.ctrl-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
 
-        .volume-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
 
-        .volume-control input[type="range"] {
-            cursor: pointer;
-            accent-color: #eb7d23;
-        }
+    .volume-wrap input[type="range"] {
+      width: 84px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
 
-        .video-status {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-            color: #f2b84b;
-        }
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      animation-delay: 0.12s;
+    }
 
-        .tab-panel {
-            display: none;
-        }
+    button.tab-btn {
+      background: var(--panel-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
 
-        .tab-panel.active {
-            display: block;
-            animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+    button.tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 16px;
-            background: rgba(14, 15, 22, 0.68);
-            border-radius: 8px;
-            overflow: hidden;
-        }
+    button.tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.14));
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+    }
 
-        th, td {
-            border: 1px solid rgba(255, 175, 100, 0.16);
-            padding: 12px 14px;
-            text-align: left;
-        }
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      animation-delay: 0.18s;
+    }
 
-        th {
-            background: linear-gradient(90deg, #b84a14 0%, #d97824 55%, #e6a843 100%);
-            color: #141218;
-            font-weight: bold;
-        }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
 
-        tbody tr {
-            animation: rowEnter 0.3s ease backwards;
-        }
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
 
-        tbody tr:nth-child(even) {
-            background: rgba(255, 255, 255, 0.03);
-        }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
 
-        tbody tr:hover {
-            background: rgba(235, 125, 35, 0.16);
-            transition: background 0.15s ease;
-        }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
 
-        .table-empty-message {
-            text-align: center;
-            color: #f2b84b;
-            font-weight: bold;
-            padding: 20px 14px;
-        }
-    </style>
+    th, td {
+      padding: 11px 13px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--accent-warm);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    tbody tr:hover {
+      background: var(--row-hover);
+    }
+
+    .status-cell {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 28px 16px;
+      font-style: italic;
+    }
+  </style>
 </head>
 <body>
+  <div class="bg-video-layer">
+    <video id="bgVideo" autoplay muted playsinline></video>
+  </div>
+  <div class="bg-overlay"></div>
 
-    <video id="bg-video" autoplay muted playsinline></video>
-    <div class="video-overlay"></div>
+  <div class="container">
+    <header class="top-bar fade-slide-up">
+      <div>
+        <div class="brand-title">Texas Maxi-Tune Community Leaderboard</div>
+        <div class="brand-subtitle">Cafe MiLK Database Viewer — Live Records</div>
+      </div>
 
-    <div class="container">
-        <img src="5dxbanner.png" alt="Wangan Midnight Maximum Tune 5DX Plus Banner" class="top-banner">
-
-        <div class="nav-bar">
-            <button type="button" class="tab-btn active" data-tab="cars-tab">Car Data</button>
-            <button type="button" class="tab-btn" data-tab="trophies-tab">Trophies</button>
-            <button type="button" class="tab-btn" data-tab="crowns-tab">Crowns</button>
-            <button type="button" class="tab-btn" data-tab="time-attack-tab">Time Attack</button>
+      <div class="media-controls">
+        <button type="button" class="ctrl-btn" id="nextBgBtn">Next BG</button>
+        <button type="button" class="ctrl-btn" id="audioToggleBtn">Play BGM</button>
+        <div class="volume-wrap">
+          <label for="volumeSlider">Vol</label>
+          <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="0.25" />
         </div>
+        <button type="button" class="ctrl-btn" id="refreshBtn">Refresh</button>
+      </div>
+    </header>
 
-        <div class="volume-control">
-            <div class="volume-group">
-                <label for="volume-slider">Video Volume:</label>
-                <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3">
-            </div>
-            <div class="video-status">
-                <span id="video-slot-label">Playing: Slot 1</span>
-            </div>
-        </div>
+    <nav class="tabs fade-slide-up" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="cars">Car Data</button>
+      <button type="button" class="tab-btn" data-tab="trophies">Trophies</button>
+      <button type="button" class="tab-btn" data-tab="crowns">Crowns</button>
+      <button type="button" class="tab-btn" data-tab="time-attack">Time Attack</button>
+    </nav>
 
-        <div id="cars-tab" class="tab-panel active">
-            <h1>Car Data</h1>
-            <p>Car List:</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                    </tr>
-                </thead>
-                <tbody id="car-table-body"></tbody>
-            </table>
-        </div>
+    <section class="panel fade-slide-up">
+      <div class="panel-header">
+        <h2 class="panel-title" id="panelTitle">Car Data</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 
-        <div id="trophies-tab" class="tab-panel">
-            <h1>Car Trophies</h1>
-            <p>Sorted by Highest Trophies:</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Car Name</th>
-                        <th>Ghost Battle Trophies</th>
-                    </tr>
-                </thead>
-                <tbody id="trophy-table-body"></tbody>
-            </table>
-        </div>
+  <audio id="bgmAudio" loop preload="none">
+    <source src="bgm.mp3" type="audio/mpeg" />
+  </audio>
 
-        <div id="crowns-tab" class="tab-panel">
-            <h1>Crown Holders</h1>
-            <p>Current Area Crowns:</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Area</th>
-                        <th>Car Name</th>
-                        <th>Tune (Power / Handling)</th>
-                        <th>Played At</th>
-                    </tr>
-                </thead>
-                <tbody id="crowns-table-body"></tbody>
-            </table>
-        </div>
+  <script>
+    const API_BASE = 'https://chevvachi.duckdns.org:25565';
+    const TABLE_UNAVAILABLE_MESSAGE = 'Leaderboard data is currently unavailable.';
 
-        <div id="time-attack-tab" class="tab-panel">
-            <h1>Time Attack</h1>
-            <p>TimeAttackRecord Times &amp; 4-Section Splits:</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Course</th>
-                        <th>Car</th>
-                        <th>Time</th>
-                        <th>Time of Day</th>
-                        <th>Splits (S1 / S2 / S3 / S4)</th>
-                    </tr>
-                </thead>
-                <tbody id="time-attack-table-body"></tbody>
-            </table>
-        </div>
-    </div>
+    const AREA_NAMES = [
+      'C1 Inbound',
+      'C1 Outbound',
+      'New Belt Line Inbound',
+      'New Belt Line Outbound',
+      'Wangan Line Inbound',
+      'Wangan Line Outbound',
+      'Yokohama Line Inbound',
+      'Yokohama Line Outbound',
+      'Yokohane Line Inbound',
+      'Yokohane Line Outbound',
+      'Kobe Line Inbound',
+      'Kobe Line Outbound',
+      'Nagoya Expressway Inbound',
+      'Nagoya Expressway Outbound',
+      'Hanshin Expressway Inbound',
+      'Hanshin Expressway Outbound',
+      'Fukuoka Urban Expressway',
+      'Shinkansen / Hakone',
+      'Turnpike / Mt. Taiko',
+      'Hanshin Loop'
+    ];
 
-    <script>
-        const API_BASE = 'https://chevvachi.duckdns.org:25565';
+    const BG_VIDEOS = ['bg1.mp4', 'bg2.mp4', 'bg3.mp4', 'bg4.mp4', 'bg5.mp4'];
+    let bgIndex = 0;
+    let activeTab = 'cars';
 
-        const VIDEO_SLOTS = [
-            'bg1.mp4',
-            'bg2.mp4',
-            'bg3.mp4',
-            'bg4.mp4',
-            'bg5.mp4'
-        ];
+    const bgVideo = document.getElementById('bgVideo');
+    const nextBgBtn = document.getElementById('nextBgBtn');
+    const bgmAudio = document.getElementById('bgmAudio');
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const panelTitle = document.getElementById('panelTitle');
+    const tableHead = document.getElementById('tableHead');
+    const tableBody = document.getElementById('tableBody');
+    const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
 
-        const AREA_NAMES = [
-            'C1 Inward',
-            'C1 Outward',
-            'New Belt Line Counterclockwise',
-            'New Belt Line Clockwise',
-            'Shibuya / Shinjuku Subcenter',
-            'Ikebukuro / Yamate Tunnel Subcenter',
-            'Wangan Line Eastbound',
-            'Wangan Line Westbound',
-            'Yokohane Upward',
-            'Yokohane Downward',
-            'Yaesu Inward',
-            'Yaesu Outward',
-            'Yokohama / Minato Mirai',
-            'Nagoya Speed Ring',
-            'Osaka Hanshin Loop Line',
-            'Kobe',
-            'Hiroshima',
-            'Fukuoka',
-            'Hakone Inbound',
-            'Hakone Outbound'
-        ];
+    function loadBackgroundVideo(index) {
+      bgIndex = ((index % BG_VIDEOS.length) + BG_VIDEOS.length) % BG_VIDEOS.length;
+      bgVideo.src = BG_VIDEOS[bgIndex];
+      bgVideo.play().catch(() => {});
+    }
 
-        // Change this text whenever a table cannot be loaded
-        const TABLE_UNAVAILABLE_MESSAGE = 'Leaderboards, car data, and crowns are currently not available to view. Please ping @oguriin in the Discord for help.';
+    bgVideo.addEventListener('ended', () => {
+      loadBackgroundVideo(bgIndex + 1);
+    });
 
-        function showUnavailable(tbodyId, colspan, msg = TABLE_UNAVAILABLE_MESSAGE) {
-            const tbody = document.getElementById(tbodyId);
-            if (tbody) {
-                tbody.innerHTML = `<tr><td colspan="${colspan}" class="table-empty-message">${msg}</td></tr>`;
-            }
-        }
+    nextBgBtn.addEventListener('click', () => {
+      loadBackgroundVideo(bgIndex + 1);
+    });
 
-        function formatRaceTime(ms) {
-            const totalMs = Number(ms);
-            if (!Number.isFinite(totalMs) || totalMs <= 0) return 'N/A';
-            const minutes = Math.floor(totalMs / 60000);
-            const seconds = Math.floor((totalMs % 60000) / 1000);
-            const millis = Math.floor(totalMs % 1000);
-            return `${minutes}'${String(seconds).padStart(2, '0')}"${String(millis).padStart(3, '0')}`;
-        }
+    bgmAudio.volume = parseFloat(volumeSlider.value);
 
-        // Tabs
-        const tabButtons = document.querySelectorAll('.tab-btn');
-        const tabPanels = document.querySelectorAll('.tab-panel');
+    volumeSlider.addEventListener('input', () => {
+      bgmAudio.volume = parseFloat(volumeSlider.value);
+    });
 
-        tabButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                tabButtons.forEach(b => b.classList.remove('active'));
-                tabPanels.forEach(p => p.classList.remove('active'));
-
-                btn.classList.add('active');
-                const target = document.getElementById(btn.dataset.tab);
-                if (target) target.classList.add('active');
-            });
-        });
-
-        // Background video & volume
+    audioToggleBtn.addEventListener('click', async () => {
+      if (bgmAudio.paused) {
         try {
-            const video = document.getElementById('bg-video');
-            const volumeSlider = document.getElementById('volume-slider');
-            const slotLabel = document.getElementById('video-slot-label');
-            let currentIndex = -1;
-
-            if (video && volumeSlider) {
-                video.volume = 0.3;
-
-                function playRandomVideo(avoidRepeat = true) {
-                    let nextIndex;
-                    if (VIDEO_SLOTS.length > 1 && avoidRepeat) {
-                        do {
-                            nextIndex = Math.floor(Math.random() * VIDEO_SLOTS.length);
-                        } while (nextIndex === currentIndex);
-                    } else {
-                        nextIndex = Math.floor(Math.random() * VIDEO_SLOTS.length);
-                    }
-
-                    currentIndex = nextIndex;
-                    const chosenSrc = VIDEO_SLOTS[currentIndex];
-                    if (slotLabel) {
-                        slotLabel.textContent = `Playing: Slot ${currentIndex + 1} (${chosenSrc})`;
-                    }
-
-                    video.classList.add('fading');
-                    setTimeout(() => {
-                        video.src = chosenSrc;
-                        video.load();
-                        video.play().catch(() => {});
-                        video.classList.remove('fading');
-                    }, 250);
-                }
-
-                video.addEventListener('ended', () => playRandomVideo(true));
-                video.addEventListener('error', () => {
-                    setTimeout(() => playRandomVideo(true), 500);
-                });
-
-                playRandomVideo(false);
-
-                function enableVideoAudio() {
-                    video.muted = Number(volumeSlider.value) === 0;
-                    video.volume = Number(volumeSlider.value);
-                    if (video.paused) {
-                        video.play().catch(() => {});
-                    }
-                }
-
-                volumeSlider.addEventListener('input', enableVideoAudio);
-                document.addEventListener('click', enableVideoAudio, { once: true });
-            }
+          await bgmAudio.play();
+          audioToggleBtn.textContent = 'Pause BGM';
         } catch (err) {
-            console.error('Video setup error:', err);
+          console.error('Audio playback failed:', err);
         }
+      } else {
+        bgmAudio.pause();
+        audioToggleBtn.textContent = 'Play BGM';
+      }
+    });
 
-        // Car Data
-        fetch(`${API_BASE}/api/cars`)
-            .then(res => {
-                if (!res.ok) throw new Error('Failed to load cars');
-                return res.json();
-            })
-            .then(data => {
-                const tableBody = document.getElementById('car-table-body');
-                if (!Array.isArray(data) || data.length === 0) {
-                    showUnavailable('car-table-body', 2);
-                    return;
-                }
-                tableBody.innerHTML = '';
-                data.forEach((car, index) => {
-                    tableBody.innerHTML += `
-                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${car.carId ?? car.carid ?? ''}</td>
-                            <td>${car.name ?? ''}</td>
-                        </tr>
-                    `;
-                });
-            })
-            .catch(() => showUnavailable('car-table-body', 2));
-
-        // Trophies
-        fetch(`${API_BASE}/api/cars-by-trophy`)
-            .then(res => {
-                if (!res.ok) throw new Error('Failed to load trophies');
-                return res.json();
-            })
-            .then(data => {
-                const tableBody = document.getElementById('trophy-table-body');
-                if (!Array.isArray(data) || data.length === 0) {
-                    showUnavailable('trophy-table-body', 2);
-                    return;
-                }
-                tableBody.innerHTML = '';
-                data.forEach((car, index) => {
-                    tableBody.innerHTML += `
-                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${car.name ?? ''}</td>
-                            <td>${car.maxiCoin ?? car.maxicoin ?? 0}</td>
-                        </tr>
-                    `;
-                });
-            })
-            .catch(() => showUnavailable('trophy-table-body', 2));
-
-        // Crowns
-        fetch(`${API_BASE}/api/crowns`)
-            .then(res => {
-                if (!res.ok) throw new Error('Failed to load crowns');
-                return res.json();
-            })
-            .then(data => {
-                const tableBody = document.getElementById('crowns-table-body');
-                if (!Array.isArray(data) || data.length === 0) {
-                    showUnavailable('crowns-table-body', 4);
-                    return;
-                }
-                tableBody.innerHTML = '';
-                data.forEach((crown, index) => {
-                    const areaIndex = Number(crown.area);
-                    const areaLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, areaIndex)
-                        ? AREA_NAMES[areaIndex]
-                        : crown.area;
-                    const playedAtVal = crown.playedAt ?? crown.playedat;
-                    const dateStr = playedAtVal
-                        ? new Date(Number(playedAtVal) * 1000).toLocaleString()
-                        : 'N/A';
-
-                    tableBody.innerHTML += `
-                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${areaLabel}</td>
-                            <td>${crown.name ?? ''}</td>
-                            <td>${crown.tunePower ?? crown.tunepower ?? 0} / ${crown.tuneHandling ?? crown.tunehandling ?? 0}</td>
-                            <td>${dateStr}</td>
-                        </tr>
-                    `;
-                });
-            })
-            .catch(() => showUnavailable('crowns-table-body', 4));
-
-        // Time Attack (TimeAttackRecord)
-        fetch(`${API_BASE}/api/time-attack`)
-            .then(res => {
-                if (!res.ok) throw new Error('Failed to load time attack records');
-                return res.json();
-            })
-            .then(data => {
-                const tableBody = document.getElementById('time-attack-table-body');
-                if (!Array.isArray(data) || data.length === 0) {
-                    showUnavailable('time-attack-table-body', 5);
-                    return;
-                }
-                tableBody.innerHTML = '';
-                data.forEach((run, index) => {
-                    const rawCourse = run.course ?? run.area;
-                    const courseIndex = Number(rawCourse);
-                    const courseLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, courseIndex)
-                        ? AREA_NAMES[courseIndex]
-                        : rawCourse;
-                    const carIdVal = run.carId ?? run.carid ?? '';
-                    const carLabel = run.name || `Car #${carIdVal}`;
-                    const timeLabel = formatRaceTime(run.time);
-                    const isMorningVal = Boolean(run.isMorning ?? run.ismorning);
-                    const todLabel = isMorningVal ? 'Morning' : 'Night / Evening';
-                    const s1 = run.section1Time ?? run.section1time;
-                    const s2 = run.section2Time ?? run.section2time;
-                    const s3 = run.section3Time ?? run.section3time;
-                    const s4 = run.section4Time ?? run.section4time;
-                    const splitsLabel = [
-                        formatRaceTime(s1),
-                        formatRaceTime(s2),
-                        formatRaceTime(s3),
-                        formatRaceTime(s4)
-                    ].join(' / ');
-
-                    tableBody.innerHTML += `
-                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${courseLabel}</td>
-                            <td>${carLabel}</td>
-                            <td>${timeLabel}</td>
-                            <td>${todLabel}</td>
-                            <td>${splitsLabel}</td>
-                        </tr>
-                    `;
-                });
-            })
-            .catch(() => showUnavailable('time-attack-table-body', 5));
-    </script>
-</body>
-</html>
+    function formatRaceTime(ms) {
+      const numeric = Number(ms);
+      if (!Number.isFinite(numeric) || numeric < 0) return '-';
+      const totalMs = Math.round(numeric);
+      const minutes = Math.floor(totalMs / 60000);
+      const seconds = Math.floor((totalMs % 60000) / 1000);
+      const millis = totalMs % 1000;
