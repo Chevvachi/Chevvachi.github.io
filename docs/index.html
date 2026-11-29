@@ -268,7 +268,7 @@
                 <thead>
                     <tr>
                         <th>Car Name</th>
-                        <th>rgTrophy</th>
+                        <th>Ghost Battle Trophies</th>
                     </tr>
                 </thead>
                 <tbody id="trophy-table-body"></tbody>
@@ -398,7 +398,7 @@
                     tableBody.innerHTML += `
                         <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
                             <td>${car.name}</td>
-                            <td>${car.rgTrophy || 0}</td>
+                            <td>${car.maxiCoin || 0}</td>
                         </tr>
                     `;
                 });
