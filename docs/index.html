@@ -9,8 +9,8 @@
     <meta property="og:title" content="Texas Maxi-Tune Community Leaderboard">
     <meta property="og:description" content="List of every car created on MR 5DX+, who has the highest trophies, current crown holders, and other things.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://99.25.55.22:25565/">
-    <meta property="og:image" content="https://99.25.55.22:25565/5dxbanner.png">
+    <meta property="og:url" content="https://Chevvachi.github.io/">
+    <meta property="og:image" content="https://Chevvachi.github.io/slideMain_01.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#e06d1b">
 
@@ -294,6 +294,8 @@
     </div>
 
     <script>
+        const API_BASE = 'https://rely-south-besides-luxury.trycloudflare.com';
+
         // 5 Background Video Slots - drop these 5 files in your public/ folder (or rename paths here)
         const VIDEO_SLOTS = [
             'bg1.mp4',
@@ -371,7 +373,7 @@
         });
 
         // Fetch Car Data
-        fetch('/api/cars')
+        fetch(`${API_BASE}/api/cars`)
             .then(res => res.json())
             .then(data => {
                 const tableBody = document.getElementById('car-table-body');
@@ -388,7 +390,7 @@
             .catch(err => console.error('Error fetching cars:', err));
 
         // Fetch Trophies Data
-        fetch('/api/cars-by-trophy')
+        fetch(`${API_BASE}/api/cars-by-trophy`)
             .then(res => res.json())
             .then(data => {
                 const tableBody = document.getElementById('trophy-table-body');
@@ -404,7 +406,7 @@
             .catch(err => console.error('Error fetching trophies:', err));
 
         // Fetch Crowns Data
-        fetch('/api/crowns')
+        fetch(`${API_BASE}/api/crowns`)
             .then(res => res.json())
             .then(data => {
                 const tableBody = document.getElementById('crowns-table-body');
