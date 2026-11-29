@@ -239,4 +239,257 @@
         </div>
 
         <div class="volume-control">
-            <div class="volume
+            <div class="volume-group">
+                <label for="volume-slider">Video Volume:</label>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3">
+            </div>
+            <div class="video-status">
+                <span id="video-slot-label">Playing: Slot 1</span>
+            </div>
+        </div>
+
+        <div id="cars-tab" class="tab-panel active">
+            <h1>Car Data</h1>
+            <p>Car List:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                    </tr>
+                </thead>
+                <tbody id="car-table-body"></tbody>
+            </table>
+        </div>
+
+        <div id="trophies-tab" class="tab-panel">
+            <h1>Car Trophies</h1>
+            <p>Sorted by Highest Trophies:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Car Name</th>
+                        <th>Ghost Battle Trophies</th>
+                    </tr>
+                </thead>
+                <tbody id="trophy-table-body"></tbody>
+            </table>
+        </div>
+
+        <div id="crowns-tab" class="tab-panel">
+            <h1>Crown Holders</h1>
+            <p>Current Area Crowns:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Area</th>
+                        <th>Car Name</th>
+                        <th>Tune (Power / Handling)</th>
+                        <th>Played At</th>
+                    </tr>
+                </thead>
+                <tbody id="crowns-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://rely-south-besides-luxury.trycloudflare.com';
+
+        const VIDEO_SLOTS = [
+            'bg1.mp4',
+            'bg2.mp4',
+            'bg3.mp4',
+            'bg4.mp4',
+            'bg5.mp4'
+        ];
+
+        const AREA_NAMES = [
+            'C1 Inward',
+            'C1 Outward',
+            'New Belt Line Counterclockwise',
+            'New Belt Line Clockwise',
+            'Shibuya / Shinjuku Subcenter',
+            'Ikebukuro / Yamate Tunnel Subcenter',
+            'Wangan Line Eastbound',
+            'Wangan Line Westbound',
+            'Yokohane Upward',
+            'Yokohane Downward',
+            'Yaesu Inward',
+            'Yaesu Outward',
+            'Yokohama / Minato Mirai',
+            'Nagoya Speed Ring',
+            'Osaka Hanshin Loop Line',
+            'Kobe',
+            'Hiroshima',
+            'Fukuoka',
+            'Hakone Inbound',
+            'Hakone Outbound'
+        ];
+
+        // Change this text whenever a table cannot be loaded
+        const TABLE_UNAVAILABLE_MESSAGE = 'Table data is currently unavailable.';
+
+        function showUnavailable(tbodyId, colspan, msg = TABLE_UNAVAILABLE_MESSAGE) {
+            const tbody = document.getElementById(tbodyId);
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="${colspan}" class="table-empty-message">${msg}</td></tr>`;
+            }
+        }
+
+        // Tabs
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabButtons.forEach(b => b.classList.remove('active'));
+                tabPanels.forEach(p => p.classList.remove('active'));
+
+                btn.classList.add('active');
+                const target = document.getElementById(btn.dataset.tab);
+                if (target) target.classList.add('active');
+            });
+        });
+
+        // Background video & volume
+        try {
+            const video = document.getElementById('bg-video');
+            const volumeSlider = document.getElementById('volume-slider');
+            const slotLabel = document.getElementById('video-slot-label');
+            let currentIndex = -1;
+
+            if (video && volumeSlider) {
+                video.volume = 0.3;
+
+                function playRandomVideo(avoidRepeat = true) {
+                    let nextIndex;
+                    if (VIDEO_SLOTS.length > 1 && avoidRepeat) {
+                        do {
+                            nextIndex = Math.floor(Math.random() * VIDEO_SLOTS.length);
+                        } while (nextIndex === currentIndex);
+                    } else {
+                        nextIndex = Math.floor(Math.random() * VIDEO_SLOTS.length);
+                    }
+
+                    currentIndex = nextIndex;
+                    const chosenSrc = VIDEO_SLOTS[currentIndex];
+                    if (slotLabel) {
+                        slotLabel.textContent = `Playing: Slot ${currentIndex + 1} (${chosenSrc})`;
+                    }
+
+                    video.classList.add('fading');
+                    setTimeout(() => {
+                        video.src = chosenSrc;
+                        video.load();
+                        video.play().catch(() => {});
+                        video.classList.remove('fading');
+                    }, 250);
+                }
+
+                video.addEventListener('ended', () => playRandomVideo(true));
+                video.addEventListener('error', () => {
+                    setTimeout(() => playRandomVideo(true), 500);
+                });
+
+                playRandomVideo(false);
+
+                function enableVideoAudio() {
+                    video.muted = Number(volumeSlider.value) === 0;
+                    video.volume = Number(volumeSlider.value);
+                    if (video.paused) {
+                        video.play().catch(() => {});
+                    }
+                }
+
+                volumeSlider.addEventListener('input', enableVideoAudio);
+                document.addEventListener('click', enableVideoAudio, { once: true });
+            }
+        } catch (err) {
+            console.error('Video setup error:', err);
+        }
+
+        // Car Data
+        fetch(`${API_BASE}/api/cars`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load cars');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('car-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('car-table-body', 2);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((car, index) => {
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${car.carId}</td>
+                            <td>${car.name}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('car-table-body', 2));
+
+        // Trophies
+        fetch(`${API_BASE}/api/cars-by-trophy`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load trophies');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('trophy-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('trophy-table-body', 2);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((car, index) => {
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${car.name}</td>
+                            <td>${car.maxiCoin || 0}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('trophy-table-body', 2));
+
+        // Crowns
+        fetch(`${API_BASE}/api/crowns`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load crowns');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('crowns-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('crowns-table-body', 4);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((crown, index) => {
+                    const areaIndex = Number(crown.area);
+                    const areaLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, areaIndex)
+                        ? AREA_NAMES[areaIndex]
+                        : crown.area;
+                    const dateStr = crown.playedAt
+                        ? new Date(crown.playedAt * 1000).toLocaleString()
+                        : 'N/A';
+
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${areaLabel}</td>
+                            <td>${crown.name}</td>
+                            <td>${crown.tunePower} / ${crown.tuneHandling}</td>
+                            <td>${dateStr}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('crowns-table-body', 4));
+    </script>
+</body>
+</html>
