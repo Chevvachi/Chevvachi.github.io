@@ -295,7 +295,7 @@
 
         <div id="time-attack-tab" class="tab-panel">
             <h1>Time Attack</h1>
-            <p>TimeAttackRecord Times &amp; 4-Section Splits:</p>
+            <p>Recorded Times &amp; 4-Section Splits:</p>
             <table>
                 <thead>
                     <tr>
@@ -312,7 +312,7 @@
     </div>
 
     <script>
-        const API_BASE = 'https://chevvachi.duckdns.org:25565';
+        const API_BASE = 'https://comply-ranks-wma-york.trycloudflare.com';
 
         const VIDEO_SLOTS = [
             'bg1.mp4',
@@ -452,8 +452,8 @@
                 data.forEach((car, index) => {
                     tableBody.innerHTML += `
                         <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${car.carId ?? car.carid ?? ''}</td>
-                            <td>${car.name ?? ''}</td>
+                            <td>${car.carId}</td>
+                            <td>${car.name}</td>
                         </tr>
                     `;
                 });
@@ -476,10 +476,89 @@
                 data.forEach((car, index) => {
                     tableBody.innerHTML += `
                         <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
-                            <td>${car.name ?? ''}</td>
-                            <td>${car.maxiCoin ?? car.maxicoin ?? 0}</td>
+                            <td>${car.name}</td>
+                            <td>${car.maxiCoin || 0}</td>
                         </tr>
                     `;
                 });
             })
-            .catch(() => showUnavailable('trophy-table-body',
+            .catch(() => showUnavailable('trophy-table-body', 2));
+
+        // Crowns
+        fetch(`${API_BASE}/api/crowns`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load crowns');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('crowns-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('crowns-table-body', 4);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((crown, index) => {
+                    const areaIndex = Number(crown.area);
+                    const areaLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, areaIndex)
+                        ? AREA_NAMES[areaIndex]
+                        : crown.area;
+                    const dateStr = crown.playedAt
+                        ? new Date(crown.playedAt * 1000).toLocaleString()
+                        : 'N/A';
+
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${areaLabel}</td>
+                            <td>${crown.name}</td>
+                            <td>${crown.tunePower} / ${crown.tuneHandling}</td>
+                            <td>${dateStr}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('crowns-table-body', 4));
+
+        // Time Attack
+        fetch(`${API_BASE}/api/time-attack`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load time attack records');
+                return res.json();
+            })
+            .then(data => {
+                const tableBody = document.getElementById('time-attack-table-body');
+                if (!Array.isArray(data) || data.length === 0) {
+                    showUnavailable('time-attack-table-body', 5);
+                    return;
+                }
+                tableBody.innerHTML = '';
+                data.forEach((run, index) => {
+                    const rawCourse = run.course ?? run.area;
+                    const courseIndex = Number(rawCourse);
+                    const courseLabel = Object.prototype.hasOwnProperty.call(AREA_NAMES, courseIndex)
+                        ? AREA_NAMES[courseIndex]
+                        : rawCourse;
+                    const carLabel = run.name || `Car #${run.carId}`;
+                    const timeLabel = formatRaceTime(run.time);
+                    const todLabel = run.isMorning ? 'Morning' : 'Night / Evening';
+                    const splitsLabel = [
+                        formatRaceTime(run.section1Time),
+                        formatRaceTime(run.section2Time),
+                        formatRaceTime(run.section3Time),
+                        formatRaceTime(run.section4Time)
+                    ].join(' / ');
+
+                    tableBody.innerHTML += `
+                        <tr style="animation-delay: ${Math.min(index * 0.03, 0.5)}s">
+                            <td>${courseLabel}</td>
+                            <td>${carLabel}</td>
+                            <td>${timeLabel}</td>
+                            <td>${todLabel}</td>
+                            <td>${splitsLabel}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(() => showUnavailable('time-attack-table-body', 5));
+    </script>
+</body>
+</html>
