@@ -337,17 +337,6 @@
         setCharacterImage(initialIndex);
       }
 
-      if (toggleBtn && drawer) {
-        toggleBtn.addEventListener('click', () => {
-          const isOpen = drawer.classList.toggle('is-open');
-          toggleBtn.setAttribute('aria-expanded', String(isOpen));
-          drawer.setAttribute('aria-hidden', String(!isOpen));
-
-          const nextIndex = getRandomIndexExcluding(currentIndex);
-          setCharacterImage(nextIndex);
-        });
-      }
-
       /**
        * Attempts playback of song.mp3 and safely swallows autoplay or missing-file rejections.
        */
