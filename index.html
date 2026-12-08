@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hey!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset and base matte dark charcoal styling */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #131313;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-viewport centered container */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Constrained about section */
+    main {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    /* Bold lowercase geometric clickable toggle button */
+    #about-toggle {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.35rem, 3vw, 1.85rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-block;
+      text-align: left;
+      transition: opacity 0.2s ease;
+    }
+
+    #about-toggle:hover {
+      opacity: 0.75;
+    }
+
+    #about-toggle:focus-visible {
+      outline: 2px solid #888888;
+      outline-offset: 6px;
+    }
+
+    /* Smooth accordion grid wrapper so text emerges directly out of the word */
+    .about-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition:
+        grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease,
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .about-drawer.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .about-drawer-inner {
+      overflow: hidden;
+    }
+
+    .about-content {
+      padding-top: 1.5rem;
+    }
+
+    /* Clean, understated body paragraphs */
+    p {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #b0b0b0;
+      margin-bottom: 1.25rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+      color: #888888;
+    }
+
+    /* Subtle single-line label for the background track */
+    #song-label {
+      position: fixed;
+      bottom: 24px;
+      right: 28px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: lowercase;
+      color: #888888;
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Centered Interactive About Section -->
+  <main id="about">
+    <button
+      id="about-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="about-drawer"
+    >
+      hey!
+    </button>
+
+    <div id="about-drawer" class="about-drawer" aria-hidden="true">
+      <div class="about-drawer-inner">
+        <div class="about-content">
+          <p>
+            i'm chevachi, i play arcade rhythm games and code some stuff on the rare occasion
+          </p>
+          <p>
+            i'm seventh-dan in taiko no tatsujin! :D
+          </p>
+          <p>
+            if for some odd reason you ever need to contact me, do so through "ogurin.capu@gmail.com"!
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Subtle Song Label and Single-MP3 Audio Element -->
+  <span id="song-label" aria-hidden="true">entry</span>
+  <audio id="bg-audio" src="song.mp3" autoplay loop></audio>
+
+  <script>
+    // Toggle the bio drawer open/closed when clicking "hey!"
+    const toggleBtn = document.getElementById('about-toggle');
+    const drawer = document.getElementById('about-drawer');
+
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = drawer.classList.toggle('is-open');
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      drawer.setAttribute('aria-hidden', String(!isOpen));
+    });
+
+    // Attempt autoplay for song.mp3 and gracefully retry on first interaction if blocked
+    const bgAudio = document.getElementById('bg-audio');
+
+    function startAudio() {
+      try {
+        if (bgAudio && bgAudio.paused) {
+          const playPromise = bgAudio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+          }
+        }
+      } catch (err) {
+        // Ignore playback errors when audio file is unavailable or blocked
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', startAudio);
+    document.addEventListener('pointerdown', startAudio, { once: true });
+    document.addEventListener('keydown', startAudio, { once: true });
+  </script>
+
+</body>
+</html>
