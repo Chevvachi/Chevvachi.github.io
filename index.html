@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    /* Reset and base matte dark charcoal styling */
+    /* Reset and base dark styling */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -107,9 +107,6 @@
 
     /* Subtle single-line label for the background track */
     #song-label {
-      position: fixed;
-      bottom: 24px;
-      right: 28px;
       font-family: 'Chakra Petch', sans-serif;
       font-size: 0.72rem;
       font-weight: 700;
@@ -118,6 +115,82 @@
       color: #888888;
       pointer-events: none;
       user-select: none;
+    }
+
+    /* Fixed bottom-right corner group for the spinning PNG and entry label */
+    .corner-widget {
+      position: fixed;
+      bottom: 24px;
+      right: 28px;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      z-index: 10;
+    }
+
+    /* Equal-size container for the spinning character PNG */
+    .char-slot {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin360 8s linear infinite;
+    }
+
+    .char-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Subtle fallback label when a PNG file cannot be loaded */
+    .char-slot.is-missing img {
+      display: none;
+    }
+
+    .char-slot::after {
+      content: '';
+      display: none;
+    }
+
+    .char-slot.is-missing::after {
+      content: attr(data-label);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #777777;
+    }
+
+    @keyframes spin360 {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .corner-widget {
+        bottom: 18px;
+        right: 18px;
+        gap: 0.55rem;
+      }
+
+      .char-slot {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+      }
     }
   </style>
 </head>
@@ -141,49 +214,167 @@
             i'm chevachi, i play arcade rhythm games and code some stuff on the rare occasion
           </p>
           <p>
-            i'm seventh-dan in taiko no tatsujin! :D
+            i'm seventh-dan in taiko no tatsujin
           </p>
           <p>
-            if for some odd reason you ever need to contact me, do so through "ogurin.capu@gmail.com"!
+            if for some odd reason you ever need to contact me, do so through "ogurin.capu@gmail.com" or through discord at "oguriin" - please send message requests, as i do not look at friend requests. 
+          </p>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Subtle Song Label and Single-MP3 Audio Element -->
-  <span id="song-label" aria-hidden="true">entry</span>
+  <!-- Bottom-Right Spinning PNG, Song Label, and Single-MP3 Audio Element -->
+  <div class="corner-widget">
+    <div id="char-slot" class="char-slot" data-label="char1">
+      <img id="char-img" src="char1.png" alt="char1 image" />
+    </div>
+    <span id="song-label" aria-hidden="true">entry</span>
+  </div>
   <audio id="bg-audio" src="song.mp3" autoplay loop></audio>
 
   <script>
-    // Toggle the bio drawer open/closed when clicking "hey!"
-    const toggleBtn = document.getElementById('about-toggle');
-    const drawer = document.getElementById('about-drawer');
+    (function () {
+      'use strict';
 
-    toggleBtn.addEventListener('click', () => {
-      const isOpen = drawer.classList.toggle('is-open');
-      toggleBtn.setAttribute('aria-expanded', String(isOpen));
-      drawer.setAttribute('aria-hidden', String(!isOpen));
-    });
+      const toggleBtn = document.getElementById('about-toggle');
+      const drawer = document.getElementById('about-drawer');
+      const charSlot = document.getElementById('char-slot');
+      const charImg = document.getElementById('char-img');
+      const bgAudio = document.getElementById('bg-audio');
 
-    // Attempt autoplay for song.mp3 and gracefully retry on first interaction if blocked
-    const bgAudio = document.getElementById('bg-audio');
+      const CHARACTER_IMAGES = [
+        'char1.png',
+        'char2.png',
+        'char3.png',
+        'char4.png',
+        'char5.png'
+      ];
 
-    function startAudio() {
-      try {
-        if (bgAudio && bgAudio.paused) {
-          const playPromise = bgAudio.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {});
+      const LAST_CHAR_KEY = 'chevachi_last_character_index';
+      let currentIndex = -1;
+
+      /**
+       * Picks a random image index from CHARACTER_IMAGES while excluding `excludedIndex`
+       * whenever more than one image is available.
+       */
+      function getRandomIndexExcluding(excludedIndex) {
+        if (!Array.isArray(CHARACTER_IMAGES) || CHARACTER_IMAGES.length === 0) {
+          return -1;
+        }
+        if (CHARACTER_IMAGES.length === 1) {
+          return 0;
+        }
+        const candidates = [];
+        for (let i = 0; i < CHARACTER_IMAGES.length; i += 1) {
+          if (i !== excludedIndex) {
+            candidates.push(i);
           }
         }
-      } catch (err) {
-        // Ignore playback errors when audio file is unavailable or blocked
+        const randomPos = Math.floor(Math.random() * candidates.length);
+        return candidates[randomPos];
       }
-    }
 
-    window.addEventListener('DOMContentLoaded', startAudio);
-    document.addEventListener('pointerdown', startAudio, { once: true });
-    document.addEventListener('keydown', startAudio, { once: true });
+      /**
+       * Safely reads the previously stored character index from sessionStorage.
+       */
+      function readSavedIndex() {
+        try {
+          if (!window.sessionStorage) return -1;
+          const raw = window.sessionStorage.getItem(LAST_CHAR_KEY);
+          if (raw === null) return -1;
+          const parsed = Number.parseInt(raw, 10);
+          if (Number.isInteger(parsed) && parsed >= 0 && parsed < CHARACTER_IMAGES.length) {
+            return parsed;
+          }
+          return -1;
+        } catch (err) {
+          return -1;
+        }
+      }
+
+      /**
+       * Safely persists the active character index in sessionStorage.
+       */
+      function saveIndex(index) {
+        try {
+          if (window.sessionStorage && index >= 0 && index < CHARACTER_IMAGES.length) {
+            window.sessionStorage.setItem(LAST_CHAR_KEY, String(index));
+          }
+        } catch (err) {
+          // Ignore storage access errors in restricted environments
+        }
+      }
+
+      /**
+       * Updates the character PNG slot and tracks the active index.
+       */
+      function setCharacterImage(index) {
+        if (!charImg || !charSlot || index < 0 || index >= CHARACTER_IMAGES.length) {
+          return;
+        }
+        currentIndex = index;
+        const filename = CHARACTER_IMAGES[index];
+        const label = filename.replace(/\.png$/i, '');
+
+        charSlot.classList.remove('is-missing');
+        charSlot.setAttribute('data-label', label);
+        charImg.alt = `${label} image`;
+        charImg.src = filename;
+        saveIndex(index);
+      }
+
+      if (charImg && charSlot) {
+        charImg.addEventListener('error', () => {
+          charSlot.classList.add('is-missing');
+        });
+
+        charImg.addEventListener('load', () => {
+          charSlot.classList.remove('is-missing');
+        });
+
+        const initialIndex = getRandomIndexExcluding(readSavedIndex());
+        setCharacterImage(initialIndex);
+      }
+
+      if (toggleBtn && drawer) {
+        toggleBtn.addEventListener('click', () => {
+          const isOpen = drawer.classList.toggle('is-open');
+          toggleBtn.setAttribute('aria-expanded', String(isOpen));
+          drawer.setAttribute('aria-hidden', String(!isOpen));
+
+          const nextIndex = getRandomIndexExcluding(currentIndex);
+          setCharacterImage(nextIndex);
+        });
+      }
+
+      /**
+       * Attempts playback of song.mp3 and safely swallows autoplay or missing-file rejections.
+       */
+      function startAudio() {
+        try {
+          if (!bgAudio) return;
+          if (bgAudio.paused) {
+            const playPromise = bgAudio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => {});
+            }
+          }
+        } catch (err) {
+          // Ignore audio playback errors
+        }
+      }
+
+      if (bgAudio) {
+        bgAudio.addEventListener('error', () => {
+          // Keep UI functional even if song.mp3 is not present
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', startAudio);
+      document.addEventListener('pointerdown', startAudio, { once: true });
+      document.addEventListener('keydown', startAudio, { once: true });
+    })();
   </script>
 
 </body>
